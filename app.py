@@ -1,4 +1,5 @@
 import hashlib
+import hmac
 import os
 import secrets
 import sqlite3
@@ -285,6 +286,16 @@ def init_db():
             download_token_hash TEXT NOT NULL DEFAULT '',
             FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
         );
+        CREATE TABLE IF NOT EXISTS visit_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            visited_at TEXT NOT NULL,
+            path TEXT NOT NULL,
+            referrer TEXT NOT NULL DEFAULT '',
+            visitor_hash TEXT NOT NULL DEFAULT '',
+            user_agent TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS idx_visit_logs_visited_at ON visit_logs(visited_at);
+        CREATE INDEX IF NOT EXISTS idx_visit_logs_path ON visit_logs(path);
         """
     )
 
@@ -488,6 +499,36 @@ def inject_globals():
 
 @app.after_request
 def add_security_headers(response):
+    if (
+        request.method == "GET"
+        and response.status_code < 400
+        and request.endpoint not in {None, "static", "download_order", "success"}
+        and not request.path.startswith("/admin")
+        and not request.path.startswith("/checkout")
+    ):
+        try:
+            visitor_ip = request.remote_addr or "unknown"
+            visitor_hash = hmac.new(
+                SECRET_KEY.encode("utf-8"),
+                visitor_ip.encode("utf-8"),
+                hashlib.sha256,
+            ).hexdigest()
+            db = get_db()
+            db.execute(
+                """INSERT INTO visit_logs
+                   (visited_at, path, referrer, visitor_hash, user_agent)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (
+                    datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"),
+                    request.path[:500],
+                    request.referrer[:500] if request.referrer else "",
+                    visitor_hash,
+                    request.user_agent.string[:300],
+                ),
+            )
+            db.commit()
+        except Exception:  # pragma: no cover - analytics must never break a page
+            app.logger.exception("Could not record visit")
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
     if request.endpoint in {"success", "download_order"}:
@@ -660,11 +701,32 @@ def admin():
     orders = db.execute(
         """SELECT orders.*, products.title AS product_title
            FROM orders JOIN products ON products.id = orders.product_id
-           ORDER BY orders.id DESC LIMIT 50"""
+        ORDER BY orders.id DESC LIMIT 50"""
+    ).fetchall()
+    today = datetime.now(timezone.utc).replace(tzinfo=None).date().isoformat()
+    visit_summary = db.execute(
+        """SELECT COUNT(*) AS total_visits,
+                  COUNT(DISTINCT visitor_hash) AS unique_visitors,
+                  SUM(CASE WHEN substr(visited_at, 1, 10) = ? THEN 1 ELSE 0 END) AS today_visits
+           FROM visit_logs""",
+        (today,),
+    ).fetchone()
+    popular_paths = db.execute(
+        """SELECT path, COUNT(*) AS visits
+           FROM visit_logs
+           GROUP BY path
+           ORDER BY visits DESC, path ASC
+           LIMIT 10"""
+    ).fetchall()
+    recent_visits = db.execute(
+        """SELECT visited_at, path, referrer
+           FROM visit_logs
+           ORDER BY id DESC LIMIT 30"""
     ).fetchall()
     return render_template(
         "admin.html", products=products, orders=orders,
-        file_ready_by_id=file_ready_by_id,
+        file_ready_by_id=file_ready_by_id, visit_summary=visit_summary,
+        popular_paths=popular_paths, recent_visits=recent_visits,
     )
 
 

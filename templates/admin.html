@@ -144,6 +144,34 @@
           </table>
         </div>
       </section>
+
+      <section class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div class="overflow-hidden rounded-3xl bg-white shadow-sm">
+          <div class="border-b p-5">
+            <h2 class="text-xl font-extrabold">سجل الزيارات</h2>
+            <p class="mt-2 text-sm leading-7 text-slate-500">إحصاءات الصفحات العامة فقط. لا تُحفظ عناوين IP الأصلية؛ تُستخدم بصمة مجهولة لحساب الزوار التقريبي.</p>
+          </div>
+          <div class="grid grid-cols-3 gap-3 p-5 text-center">
+            <div class="rounded-2xl bg-violet-50 p-4"><strong class="block text-2xl text-violet-700">{{ visit_summary.total_visits or 0 }}</strong><span class="text-xs text-slate-500">كل الزيارات</span></div>
+            <div class="rounded-2xl bg-emerald-50 p-4"><strong class="block text-2xl text-emerald-700">{{ visit_summary.today_visits or 0 }}</strong><span class="text-xs text-slate-500">زيارات اليوم</span></div>
+            <div class="rounded-2xl bg-amber-50 p-4"><strong class="block text-2xl text-amber-700">{{ visit_summary.unique_visitors or 0 }}</strong><span class="text-xs text-slate-500">زوار تقريبيون</span></div>
+          </div>
+          <div class="px-5 pb-5">
+            <h3 class="mb-3 font-bold">الأكثر زيارة</h3>
+            <div class="space-y-2">
+            {% for item in popular_paths %}<div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2 text-sm"><code dir="ltr">{{ item.path }}</code><span class="font-bold">{{ item.visits }}</span></div>{% else %}<p class="text-sm text-slate-500">لا توجد زيارات مسجلة بعد.</p>{% endfor %}
+            </div>
+          </div>
+        </div>
+        <div class="overflow-hidden rounded-3xl bg-white shadow-sm">
+          <div class="border-b p-5"><h2 class="text-xl font-extrabold">آخر الزيارات</h2><p class="mt-2 text-sm text-slate-500">الوقت بتوقيت UTC.</p></div>
+          <div class="max-h-[430px] overflow-auto">
+            <table class="w-full text-right text-sm"><thead class="sticky top-0 bg-slate-50"><tr><th class="p-3">الوقت</th><th class="p-3">الصفحة</th></tr></thead><tbody class="divide-y">
+            {% for visit in recent_visits %}<tr><td class="p-3 text-xs text-slate-500">{{ visit.visited_at }}</td><td class="p-3"><code dir="ltr">{{ visit.path }}</code></td></tr>{% else %}<tr><td colspan="2" class="p-6 text-center text-slate-500">لا توجد زيارات بعد.</td></tr>{% endfor %}
+            </tbody></table>
+          </div>
+        </div>
+      </section>
     {% endif %}
   </main>
 {% endif %}

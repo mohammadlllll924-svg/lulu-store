@@ -128,6 +128,37 @@ class PrivateDownloadTests(unittest.TestCase):
         self.assertIn("جرّب اللعبة الآن".encode(), response.data)
         self.assertIn(b"#play", response.data)
 
+    def test_public_page_is_recorded_without_storing_raw_ip(self):
+        with store.app.app_context():
+            before = store.get_db().execute("SELECT COUNT(*) FROM visit_logs").fetchone()[0]
+        response = self.client.get("/", environ_base={"REMOTE_ADDR": "203.0.113.42"})
+        self.assertEqual(response.status_code, 200)
+        with store.app.app_context():
+            row = store.get_db().execute(
+                "SELECT path, visitor_hash FROM visit_logs ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            after = store.get_db().execute("SELECT COUNT(*) FROM visit_logs").fetchone()[0]
+        self.assertEqual(after, before + 1)
+        self.assertEqual(row["path"], "/")
+        self.assertNotEqual(row["visitor_hash"], "203.0.113.42")
+        self.assertEqual(len(row["visitor_hash"]), 64)
+
+    def test_admin_and_static_requests_are_not_recorded_as_visits(self):
+        with store.app.app_context():
+            before = store.get_db().execute("SELECT COUNT(*) FROM visit_logs").fetchone()[0]
+        with self.client.session_transaction() as session:
+            session["admin_logged_in"] = True
+        admin_response = self.client.get("/admin")
+        self.assertEqual(admin_response.status_code, 200)
+        self.assertIn("سجل الزيارات".encode(), admin_response.data)
+        admin_response.close()
+        static_response = self.client.get("/static/styles.css")
+        self.assertEqual(static_response.status_code, 200)
+        static_response.close()
+        with store.app.app_context():
+            after = store.get_db().execute("SELECT COUNT(*) FROM visit_logs").fetchone()[0]
+        self.assertEqual(after, before)
+
     def test_admin_product_form_offers_game_selection(self):
         with self.client.session_transaction() as session:
             session["admin_logged_in"] = True
