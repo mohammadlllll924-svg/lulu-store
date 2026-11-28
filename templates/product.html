@@ -21,10 +21,11 @@
         <div class="detail-image" role="img" aria-label="صورة منتج رقمي">📚</div>
       {% endif %}
       <div class="detail-copy">
-        <div class="eyebrow">كتاب رقمي ثنائي اللغة</div>
+        <div class="eyebrow">{{ series_name }} · كتاب رقمي ثنائي اللغة</div>
         <h1>{{ product.title }}</h1>
         <div class="price-large">{{ product.price }} ₺</div>
         <div class="description">{{ product.description or product.short_description }}</div>
+        <div class="series-note">ملف PDF الخاص جاهز للتسليم بعد تفعيل الدفع والتحقق من الطلب.</div>
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% for category, message in messages %}<div class="alert" role="status">{{ message }}</div>{% endfor %}
         {% endwith %}

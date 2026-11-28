@@ -1,6 +1,6 @@
 #import "workbook-common.typ": *
 #import "report-theme.typ": report-theme
-#show: report-theme.with(title: "مغامرات لولو: الأرقام — طبعة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
+#show: report-theme.with(title: "مغامرات لولو: الأرقام — السلسلة المنقّحة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
 #set text(font: ("Noto Naskh Arabic", "Noto Sans"), size: 14pt, lang: "ar", region: "eg")
 #set heading(numbering: none)
 #page(margin: (top: 18%, bottom: 16%, x: 2.2cm), numbering: none, header: none)[
@@ -15,7 +15,7 @@
     #v(22pt)
     #card(fill: pale-yellow, border: honey)[#align(center)[نتعلم العدّ والأنماط والجمع بخطوات قصيرة ومرحة.]]
     #v(18pt)
-    #text(size: 13pt)[للأطفال من 3 إلى 6 سنوات · طبعة 2026]
+    #text(size: 13pt)[للأطفال من 3 إلى 6 سنوات · السلسلة المنقّحة 2026]
   ]
 ]
 #page(numbering: none, header: none)[

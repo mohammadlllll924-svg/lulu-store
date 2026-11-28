@@ -2,7 +2,7 @@
 #import "report-theme.typ": report-theme
 
 #show: report-theme.with(
-  title: "ألوان وحروف مع لولو — طبعة 2026",
+  title: "ألوان وحروف مع لولو — السلسلة المنقّحة 2026",
   author: "عالم لولو للصغار",
   rhythm: "report",
   body-size: 14pt,
@@ -27,7 +27,7 @@
     #v(24pt)
     #card(fill: pale-green, border: sage)[#align(center)[تعلّمٌ صغير، ولعبٌ كثير، ومحاولةٌ جديدة كل يوم!]]
     #v(25pt)
-    #text(size: 11pt, fill: gray)[طبعة 2026 · للطباعة المنزلية والروضة]
+    #text(size: 11pt, fill: gray)[السلسلة المنقّحة 2026 · للطباعة المنزلية والروضة]
   ]
 ]
 

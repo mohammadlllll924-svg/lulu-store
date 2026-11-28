@@ -1,6 +1,6 @@
 #import "workbook-common.typ": *
 #import "report-theme.typ": report-theme
-#show: report-theme.with(title: "الدب الصغير الشجاع — طبعة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
+#show: report-theme.with(title: "الدب الصغير الشجاع — السلسلة المنقّحة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
 #set text(font: ("Noto Naskh Arabic", "Noto Sans"), size: 14pt, lang: "ar", region: "eg")
 #set heading(numbering: none)
 
@@ -16,7 +16,7 @@
     #v(24pt)
     #card(fill: pale-green, border: sage)[#align(center)[قصة عن اللطف، والتفكير بهدوء، وطلب المساعدة.]]
     #v(18pt)
-    #text(size: 13pt)[قصة قصيرة للقراءة المشتركة · طبعة 2026]
+    #text(size: 13pt)[قصة قصيرة للقراءة المشتركة · السلسلة المنقّحة 2026]
   ]
 ]
 #page(numbering: none, header: none)[

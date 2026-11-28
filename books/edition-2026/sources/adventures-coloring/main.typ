@@ -1,6 +1,6 @@
 #import "workbook-common.typ": *
 #import "report-theme.typ": report-theme
-#show: report-theme.with(title: "مغامرات لولو — كتاب التلوين، طبعة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
+#show: report-theme.with(title: "مغامرات لولو — كتاب التلوين، السلسلة المنقّحة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
 #set page(width: 5.12in, height: 7.68in, margin: (x: 0.55in, y: 0.5in))
 #set text(font: ("Noto Naskh Arabic", "Noto Sans"), size: 14pt, lang: "ar", region: "eg")
 #set heading(numbering: none)
@@ -17,7 +17,7 @@
     #v(25pt)
     #card(fill: pale-green, border: sage)[#align(center)[25 رسمة للتلوين، والتخيّل، وصنع حكايات جديدة.]]
     #v(18pt)
-    #text(size: 13pt)[للطباعة المنزلية والروضة · طبعة 2026]
+    #text(size: 13pt)[للطباعة المنزلية والروضة · السلسلة المنقّحة 2026]
   ]
 ]
 #page(numbering: none, header: none)[

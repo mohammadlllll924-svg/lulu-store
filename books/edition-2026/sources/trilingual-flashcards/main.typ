@@ -1,6 +1,6 @@
 #import "workbook-common.typ": *
 #import "report-theme.typ": report-theme
-#show: report-theme.with(title: "بطاقات لولو المصورة — طبعة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
+#show: report-theme.with(title: "بطاقات لولو المصورة — السلسلة المنقّحة 2026", author: "عالم لولو للصغار", rhythm: "report", body-size: 14pt, running-header: false)
 #set text(font: ("Noto Naskh Arabic", "Noto Sans"), size: 14pt, lang: "ar", region: "eg")
 #set heading(numbering: none)
 
@@ -16,7 +16,7 @@
     #v(25pt)
     #card(fill: pale-green, border: sage)[#align(center)[20 كلمة يومية بثلاث لغات: العربية، والتركية، والإنجليزية.]]
     #v(18pt)
-    #text(size: 13pt)[اقصّوا البطاقات بمساعدة شخص بالغ · طبعة 2026]
+    #text(size: 13pt)[اقصّوا البطاقات بمساعدة شخص بالغ · السلسلة المنقّحة 2026]
   ]
 ]
 #page(numbering: none, header: none)[

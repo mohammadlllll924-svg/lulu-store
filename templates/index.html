@@ -23,9 +23,10 @@
   </header>
 
   <main id="products" class="section">
+    <div class="series-banner soft-paper"><div><div class="eyebrow">إصدار موحّد</div><h2 class="brand-font">{{ series_name }}</h2><p>{{ series_note }} · ملفات PDF جاهزة للتسليم بعد تفعيل الدفع.</p></div><span class="series-mark" aria-hidden="true">📚</span></div>
     <div class="section-heading">
       <div><div class="eyebrow">اختيارات لولو</div><h2>أشياء جميلة للصغار</h2></div>
-      <p>اكتشفوا المنتجات، وجرّبوا ألعابها مباشرة في المتصفح قبل الشراء.</p>
+      <p>ثمانية كتب من <strong>{{ series_name }}</strong>، مع لعبة مجانية داخل صفحة كل منتج. الشراء قيد التجهيز حاليًا.</p>
     </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
@@ -41,7 +42,7 @@
             {% else %}
               <div class="product-image" role="img" aria-label="صورة منتج رقمي">📚</div>
             {% endif %}
-            <div class="product-card-body">
+            <div class="product-card-body"><div class="series-tag">من السلسلة المنقّحة 2026</div>
               <div class="product-meta"><h3>{{ product.title }}</h3><span class="price">{{ product.price }} ₺</span></div>
               <p>{{ product.short_description }}</p>
               {% if not product.payment_url %}<span class="payment-status">الدفع قيد التجهيز</span>{% endif %}
