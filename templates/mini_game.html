@@ -1,0 +1,79 @@
+{% if product.game_type in game_type_keys %}
+<section class="mini-game-section soft-paper" id="play" aria-labelledby="mini-game-title">
+  <div class="mini-game-heading">
+    <div>
+      <div class="eyebrow">نجرب ونكتشف مع لولو</div>
+      <h2 id="mini-game-title">لعبة هذا المنتج</h2>
+      <p>العبوا هنا مباشرة؛ لا حاجة إلى تنزيل اللعبة أو فتح ملف الكتاب.</p>
+    </div>
+    <span class="game-sparkle" aria-hidden="true">✦</span>
+  </div>
+
+  <div id="mini-game" class="mini-game" data-game-type="{{ product.game_type }}">
+    {% if product.game_type == 'coloring' %}
+      <div class="coloring-game">
+        <div class="coloring-tools">
+          <div class="palette" role="group" aria-label="اختاروا لوناً للرسم">
+            <button type="button" class="palette-swatch" data-color="#e7b75c" aria-pressed="true" aria-label="أصفر"><span style="--swatch:#e7b75c"></span>أصفر</button>
+            <button type="button" class="palette-swatch" data-color="#81a7bd" aria-pressed="false" aria-label="أزرق"><span style="--swatch:#81a7bd"></span>أزرق</button>
+            <button type="button" class="palette-swatch" data-color="#829884" aria-pressed="false" aria-label="أخضر"><span style="--swatch:#829884"></span>أخضر</button>
+            <button type="button" class="palette-swatch" data-color="#c97855" aria-pressed="false" aria-label="برتقالي"><span style="--swatch:#c97855"></span>برتقالي</button>
+            <button type="button" class="palette-swatch" data-color="#c98ba6" aria-pressed="false" aria-label="وردي"><span style="--swatch:#c98ba6"></span>وردي</button>
+            <button type="button" class="palette-swatch" data-color="#8b78ad" aria-pressed="false" aria-label="بنفسجي"><span style="--swatch:#8b78ad"></span>بنفسجي</button>
+            <button type="button" class="palette-swatch" data-color="#d9b69a" aria-pressed="false" aria-label="بني فاتح"><span style="--swatch:#d9b69a"></span>بني</button>
+            <button type="button" class="palette-swatch" data-color="#ffffff" aria-pressed="false" aria-label="أبيض"><span style="--swatch:#ffffff"></span>أبيض</button>
+          </div>
+          <button type="button" class="game-secondary-button" data-action="reset-coloring">ابدأ من جديد</button>
+        </div>
+        <div class="coloring-canvas">
+          <svg viewBox="0 0 480 320" role="img" aria-labelledby="coloring-title coloring-description" xmlns="http://www.w3.org/2000/svg">
+            <title id="coloring-title">لولو في حديقة الزهور</title>
+            <desc id="coloring-description">اختاروا لوناً ثم اضغطوا على أشعة الشمس وفستان لولو والزهور لتلوينها.</desc>
+            <path d="M18 272 Q120 244 239 270 T462 265 V320 H18Z" fill="#eef2e8"/>
+            <circle cx="400" cy="64" r="31" fill="#fffdf8" stroke="#647363" stroke-width="4" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الشمس"/>
+            <path d="M188 101 Q193 66 231 72 Q266 68 273 106 Q267 121 248 116 Q220 128 204 115 Q188 120 188 101Z" fill="#fffdf8" stroke="#536150" stroke-width="4" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا شعر لولو"/>
+            <circle cx="231" cy="126" r="42" fill="#fffdf8" stroke="#536150" stroke-width="4" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا وجه لولو"/>
+            <circle cx="216" cy="126" r="3.5" fill="#536150"/><circle cx="246" cy="126" r="3.5" fill="#536150"/>
+            <path d="M223 141 Q231 148 240 140" fill="none" stroke="#536150" stroke-width="3" stroke-linecap="round"/>
+            <path d="M202 170 Q231 155 260 170 L286 236 Q231 253 176 236Z" fill="#fffdf8" stroke="#536150" stroke-width="4" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا فستان لولو"/>
+            <path d="M202 174 L169 205 M260 174 L293 205" fill="none" stroke="#536150" stroke-width="13" stroke-linecap="round" data-colorable="" data-color-mode="stroke" tabindex="0" role="button" aria-label="لوّنوا أكمام لولو"/>
+            <path d="M210 238 L207 272 M252 238 L255 272" fill="none" stroke="#536150" stroke-width="11" stroke-linecap="round"/>
+            <ellipse cx="198" cy="276" rx="20" ry="8" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الحذاء الأول"/>
+            <ellipse cx="264" cy="276" rx="20" ry="8" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الحذاء الثاني"/>
+            <path d="M81 254 Q70 231 85 219 Q100 231 91 254Z" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الورقة الأولى"/>
+            <path d="M102 256 Q107 232 123 229 Q128 248 110 260Z" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الورقة الثانية"/>
+            <circle cx="91" cy="214" r="11" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الزهرة"/>
+            <path d="M365 257 Q350 237 364 225 Q379 237 371 257Z" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا ورقة الشجرة"/>
+            <circle cx="368" cy="219" r="12" fill="#fffdf8" stroke="#536150" stroke-width="3" data-colorable="" tabindex="0" role="button" aria-label="لوّنوا الزهرة الثانية"/>
+          </svg>
+        </div>
+        <p class="game-feedback" data-game-feedback role="status" aria-live="polite">اختاروا لوناً ثم اضغطوا على جزء من الرسم. يمكن تلوين كل جزء من جديد.</p>
+      </div>
+    {% elif product.game_type == 'flashcards' %}
+      <div class="flashcard-game">
+        <div class="flashcard-face" data-flashcard-card aria-live="polite">
+          <span class="flashcard-emoji" data-flashcard-emoji aria-hidden="true">🍎</span>
+          <div class="flashcard-word"><span>العربية</span><strong data-flashcard-ar>تفاحة</strong></div>
+          <div class="flashcard-word"><span>Türkçe</span><strong data-flashcard-tr>Elma</strong></div>
+          <div class="flashcard-word"><span>English</span><strong data-flashcard-en>Apple</strong></div>
+        </div>
+        <div class="flashcard-controls">
+          <button type="button" class="game-secondary-button" data-action="flash-prev">السابق</button>
+          <button type="button" class="game-primary-button" data-action="flash-speak">اسمع الكلمات</button>
+          <button type="button" class="game-secondary-button" data-action="flash-next">البطاقة التالية</button>
+        </div>
+        <p class="game-feedback" data-game-feedback role="status" aria-live="polite">البطاقة 1 من 8 — سمّوا الصورة بالعربية والتركية والإنجليزية.</p>
+      </div>
+    {% else %}
+      <div class="quiz-game">
+        <div class="game-score-row"><span data-game-progress>الجولة 1</span><span class="game-score" data-game-score>النجوم 0</span></div>
+        <p class="game-prompt" data-game-prompt>استعدوا للعب مع لولو!</p>
+        <div class="answer-options" data-game-options></div>
+        <p class="game-feedback" data-game-feedback role="status" aria-live="polite"></p>
+        <button type="button" class="game-secondary-button restart-game" data-action="restart-quiz" hidden>العب مرة أخرى</button>
+      </div>
+    {% endif %}
+  </div>
+</section>
+<script src="{{ url_for('static', filename='mini_games.js') }}" defer></script>
+{% endif %}

@@ -16,7 +16,7 @@
       <div class="hero-copy">
         <div class="eyebrow">نتعلم ونلعب ونحلم معاً</div>
         <h1 class="brand-font">لحظات صغيرة،<br>تترك أثراً كبيراً</h1>
-        <p>كتب وأنشطة رقمية ثنائية اللغة، صُمّمت بحب لتمنح العائلة وقتاً هادئاً مليئاً بالاكتشاف والابتسامات.</p>
+        <p>كتب وأنشطة رقمية ثنائية اللغة، ومعها ألعاب صغيرة يمكن تجربتها مباشرة من صفحة المنتج.</p>
         <a class="cta" href="#products">اكتشفوا عالم لولو <span aria-hidden="true">←</span></a>
       </div>
     </div>
@@ -25,7 +25,7 @@
   <main id="products" class="section">
     <div class="section-heading">
       <div><div class="eyebrow">اختيارات لولو</div><h2>أشياء جميلة للصغار</h2></div>
-      <p>محتوى لطيف، جاهز للتحميل والاستخدام في المنزل أو الروضة.</p>
+      <p>اكتشفوا المنتجات، وجرّبوا ألعابها مباشرة في المتصفح قبل الشراء.</p>
     </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}<div class="alert">{{ message }}</div>{% endfor %}
@@ -46,6 +46,9 @@
               <p>{{ product.short_description }}</p>
               {% if not product.payment_url %}<span class="payment-status">الدفع قيد التجهيز</span>{% endif %}
               <a href="{{ url_for('product', product_id=product.id) }}" class="text-link">التفاصيل والشراء <span aria-hidden="true">←</span></a>
+              {% if product.game_type in game_type_keys %}
+                <a href="{{ url_for('product', product_id=product.id, _anchor='play') }}" class="game-card-link">جرّب اللعبة الآن <span aria-hidden="true">←</span></a>
+              {% endif %}
             </div>
           </article>
         {% endfor %}

@@ -77,6 +77,45 @@ class PrivateDownloadTests(unittest.TestCase):
         self.assertNotIn(b"/static/downloads/", response.data)
         self.assertNotIn("تنزيل ملف المنتج PDF".encode(), response.data)
 
+    def test_each_seeded_product_has_its_own_browser_game(self):
+        with store.app.app_context():
+            products = store.get_db().execute(
+                "SELECT id, title, game_type FROM products ORDER BY id"
+            ).fetchall()
+        seeded_products = [
+            product for product in products if product["title"] in store.GAME_TYPE_BY_TITLE
+        ]
+        game_types = {product["game_type"] for product in seeded_products}
+        self.assertEqual(game_types, store.GAME_TYPE_KEYS)
+        self.assertEqual(len(seeded_products), len(store.GAME_TYPE_OPTIONS))
+
+        for product in seeded_products:
+            with self.subTest(game_type=product["game_type"]):
+                response = self.client.get(f"/product/{product['id']}")
+                self.assertEqual(response.status_code, 200)
+                self.assertIn(
+                    f'data-game-type="{product["game_type"]}"'.encode(),
+                    response.data,
+                )
+                self.assertIn(b"mini_games.js", response.data)
+                self.assertIn("لا حاجة إلى تنزيل اللعبة".encode(), response.data)
+
+    def test_store_cards_link_to_browser_games(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("جرّب اللعبة الآن".encode(), response.data)
+        self.assertIn(b"#play", response.data)
+
+    def test_admin_product_form_offers_game_selection(self):
+        with self.client.session_transaction() as session:
+            session["admin_logged_in"] = True
+        response = self.client.get("/admin/products/new")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'name="game_type"', response.data)
+        self.assertIn("بدون لعبة".encode(), response.data)
+        for _game_type, label in store.GAME_TYPE_OPTIONS:
+            self.assertIn(label.encode(), response.data)
+
     def test_legacy_public_download_path_is_gone(self):
         response = self.client.get("/static/downloads/lulu-colors-letters-ar-tr.pdf")
         self.assertEqual(response.status_code, 404)
@@ -93,6 +132,7 @@ class PrivateDownloadTests(unittest.TestCase):
                 "description": "اختبار ملف خاص",
                 "image_url": "",
                 "payment_url": "https://www.shopier.com/test",
+                "game_type": "coloring",
                 "download_file": (BytesIO(b"%PDF-1.4\nprivate upload\n"), "secret-book.pdf"),
             },
             content_type="multipart/form-data",
@@ -100,10 +140,11 @@ class PrivateDownloadTests(unittest.TestCase):
         self.assertEqual(response.status_code, 302)
         with store.app.app_context():
             product = store.get_db().execute(
-                "SELECT download_url FROM products WHERE title = ?",
+                "SELECT download_url, game_type FROM products WHERE title = ?",
                 ("ملف اختبار خاص",),
             ).fetchone()
         self.assertTrue(product["download_url"].endswith(".pdf"))
+        self.assertEqual(product["game_type"], "coloring")
         self.assertNotEqual(product["download_url"], "secret-book.pdf")
         self.assertTrue((store.PRIVATE_DOWNLOADS_DIR / product["download_url"]).is_file())
 
@@ -171,12 +212,16 @@ class PrivateDownloadTests(unittest.TestCase):
                 new_bear = next(p for p in store.SEED_PRODUCTS if p["title"] == "الدب الصغير الشجاع")
                 self.assertEqual(color["short_description"], new_color["short_description"])
                 self.assertEqual(color["description"], new_color["description"])
+                self.assertEqual(color["price"], "24.90")
                 self.assertEqual(color["payment_url"], "https://pay.example/color")
                 self.assertEqual(color["download_url"], "keep-color.pdf")
+                self.assertEqual(color["game_type"], "letters_colors")
                 self.assertEqual(bear["short_description"], "Admin teaser")
                 self.assertEqual(bear["description"], new_bear["description"])
+                self.assertEqual(bear["price"], "14.90")
                 self.assertEqual(bear["payment_url"], "https://pay.example/bear")
                 self.assertEqual(bear["download_url"], "keep-bear.pdf")
+                self.assertEqual(bear["game_type"], "brave_bear")
             finally:
                 store.app.config["DATABASE"] = original_database
 

@@ -55,6 +55,15 @@
           <textarea name="description" rows="6" placeholder="الوصف الكامل" class="rounded-xl border px-4 py-3">{{ form_product.description if form_product else '' }}</textarea>
           <input name="image_url" placeholder="رابط صورة المنتج" value="{{ form_product.image_url if form_product else '' }}" class="rounded-xl border px-4 py-3">
           <input name="payment_url" placeholder="رابط الدفع في Shopier" value="{{ form_product.payment_url if form_product else '' }}" class="rounded-xl border px-4 py-3">
+          <label class="grid gap-2 text-sm font-bold">اللعبة التي تظهر في صفحة المنتج
+            <select name="game_type" class="rounded-xl border bg-white px-4 py-3 font-normal">
+              <option value="" {% if not form_product or not form_product.game_type %}selected{% endif %}>بدون لعبة</option>
+              {% for game_type, label in game_type_options %}
+                <option value="{{ game_type }}" {% if form_product and form_product.game_type == game_type %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <p class="-mt-3 text-xs leading-6 text-slate-500">اللعبة تعمل داخل صفحة المتجر؛ ولا تستبدل ملف PDF الخاص أو تغيّر إعدادات الدفع.</p>
           {% if form_mode == 'edit' %}
             <div class="rounded-xl bg-slate-50 p-4 text-sm">
               {% if current_file_ready %}<span class="font-bold text-emerald-700">ملف PDF الخاص موجود.</span> ارفع ملفاً جديداً لاستبداله، أو اترك الحقل فارغاً للاحتفاظ به.
@@ -82,11 +91,12 @@
       <section class="overflow-hidden rounded-3xl bg-white shadow-sm">
         <div class="overflow-x-auto">
           <table class="w-full min-w-[720px] text-right text-sm">
-            <thead class="bg-slate-50"><tr><th class="p-4">المنتج</th><th class="p-4">السعر</th><th class="p-4">الدفع</th><th class="p-4">الملف الخاص</th><th class="p-4">إجراءات</th></tr></thead>
+            <thead class="bg-slate-50"><tr><th class="p-4">المنتج</th><th class="p-4">اللعبة</th><th class="p-4">السعر</th><th class="p-4">الدفع</th><th class="p-4">الملف الخاص</th><th class="p-4">إجراءات</th></tr></thead>
             <tbody class="divide-y">
             {% for product in products %}
               <tr>
                 <td class="p-4 font-bold">{{ product.title }}</td>
+                <td class="p-4">{{ game_type_labels.get(product.game_type, 'بدون لعبة') }}</td>
                 <td class="p-4">{{ product.price }} ₺</td>
                 <td class="p-4">{{ 'جاهز' if product.payment_url else 'ناقص' }}</td>
                 <td class="p-4">{{ 'جاهز' if file_ready_by_id[product.id] else 'ارفع PDF' }}</td>
@@ -96,7 +106,7 @@
                 </td>
               </tr>
             {% else %}
-              <tr><td colspan="5" class="p-8 text-center text-slate-500">لا توجد منتجات بعد.</td></tr>
+              <tr><td colspan="6" class="p-8 text-center text-slate-500">لا توجد منتجات بعد.</td></tr>
             {% endfor %}
             </tbody>
           </table>

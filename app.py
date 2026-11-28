@@ -31,9 +31,31 @@ SHOPIER_LULU_BOOK_PAYMENT_URL = os.getenv(
     "SHOPIER_LULU_BOOK_PAYMENT_URL",
     "",
 )
+GAME_TYPE_OPTIONS = [
+    ("letters_colors", "مطابقة الحروف والألوان"),
+    ("coloring", "التلوين التفاعلي"),
+    ("worksheets", "الأنماط وأوراق العمل"),
+    ("flashcards", "بطاقات المفردات ثلاثية اللغة"),
+    ("brave_bear", "قصة الدب الصغير الشجاع"),
+    ("numbers", "العدّ والأرقام"),
+    ("colors_shapes", "الألوان والأشكال"),
+    ("animals", "الحيوانات والكلمات"),
+]
+GAME_TYPE_KEYS = {game_type for game_type, _label in GAME_TYPE_OPTIONS}
+GAME_TYPE_BY_TITLE = {
+    "ألوان وحروف مع لولو": "letters_colors",
+    "مغامرات لولو — كتاب التلوين": "coloring",
+    "حزمة أوراق العمل الأولى مع لولو": "worksheets",
+    "بطاقات لولو المصورة: عربي–تركي–إنجليزي": "flashcards",
+    "الدب الصغير الشجاع": "brave_bear",
+    "مغامرات لولو: الأرقام | Lulu'nun Maceraları: Sayılar": "numbers",
+    "مغامرات لولو: الألوان والأشكال | Lulu'nun Maceraları: Renkler ve Şekiller": "colors_shapes",
+    "مغامرات لولو: الحيوانات والكلمات | Lulu'nun Maceraları: Hayvanlar ve Kelimeler": "animals",
+}
 SEED_PRODUCTS = [
     {
         "title": "ألوان وحروف مع لولو",
+        "game_type": "letters_colors",
         "short_description": "طبعة 2026 ثنائية اللغة عربي–تركي من 11 صفحة، تجمع الحروف والألوان والأرقام والأشكال والحيوانات في أنشطة ممتعة.",
         "description": "طبعة 2026 من كتاب PDF ثنائي اللغة من 11 صفحة من عالم لولو للصغار، تساعد الطفل على التعرف إلى الحروف العربية والتركية، بما فيها İ و I و Ş و Ğ و Ü و Ö و Ç، مع نطق عربي مبسّط للكلمات التركية عند الحاجة. تتضمن أنشطة للألوان والعدّ والأشكال والحيوانات وتمارين تتبع ورسم، إضافة إلى شهادة إتمام. مناسبة للمنزل أو الروضة، ومصممة للأطفال من 3 إلى 6 سنوات.",
         "price": "24.90",
@@ -43,6 +65,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "مغامرات لولو — كتاب التلوين",
+        "game_type": "coloring",
         "short_description": "طبعة 2026 من 28 صفحة: 25 صفحة تلوين أصلية، مع غلاف ودليل استخدام وصفحة رسم إضافية.",
         "description": "طبعة 2026 من كتاب مغامرات لولو تضم 28 صفحة إجمالًا: غلافًا، ودليلًا موجزًا للاستخدام، و25 صفحة التلوين الأصلية، وصفحة أخيرة يرسم فيها الطفل مغامرته الجديدة. مناسبة للمنزل أو الروضة، وتشجع الخيال واللعب الهادئ.",
         "price": "17.90",
@@ -52,6 +75,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "حزمة أوراق العمل الأولى مع لولو",
+        "game_type": "worksheets",
         "short_description": "طبعة 2026 من 12 صفحة للتتبع والعدّ والأنماط والمقارنة والمهارات المبكرة.",
         "description": "حزمة تعليمية من 12 صفحة، تختلف عن كتب التلوين والقصص: تركز على مهارات ما قبل الكتابة، والعدّ، والأنماط، والمقارنة والانتباه من خلال أنشطة عملية بسيطة للأطفال في المنزل أو الروضة.",
         "price": "15.90",
@@ -61,6 +85,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "بطاقات لولو المصورة: عربي–تركي–إنجليزي",
+        "game_type": "flashcards",
         "short_description": "طبعة 2026 من 12 صفحة تضم 20 بطاقة مفردات مصورة بالعربية والتركية والإنجليزية.",
         "description": "بطاقات مفردات متعددة اللغات من 12 صفحة تضم 20 بطاقة مصورة، تجمع العربية والتركية والإنجليزية في نشاط واحد. صممت للمراجعة الشفوية واللعب مع أحد أفراد العائلة، وليست كتاب تلوين أو قصة.",
         "price": "12.90",
@@ -70,6 +95,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "الدب الصغير الشجاع",
+        "game_type": "brave_bear",
         "short_description": "طبعة 2026 من 13 صفحة بثلاث لغات عن الشجاعة الهادئة وطلب المساعدة ومشاركة المشاعر.",
         "description": "قصة قصيرة من 13 صفحة مناسبة للقراءة المشتركة، تسرد الحكاية نفسها بالعربية والتركية والإنجليزية، مع صفحة ختامية للنقاش والرسم. يتعلم الدب الصغير أن الشجاعة لا تعني غياب الخوف، بل التفكير بهدوء وطلب المساندة بأمان عند الحاجة.",
         "price": "14.90",
@@ -79,6 +105,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "مغامرات لولو: الأرقام | Lulu'nun Maceraları: Sayılar",
+        "game_type": "numbers",
         "short_description": "كتاب PDF ثنائي اللغة عربي–تركي للأطفال من 3 إلى 6 سنوات لتعلّم الأرقام والعد والأنماط والمسائل البسيطة بطريقة مرحة.",
         "description": "كتاب أنشطة ثنائي اللغة من 7 صفحات يعرّف الطفل بالأرقام العربية وأسمائها التركية مع نطق عربي مبسّط، ويقدّم تدريبات العد والتعرّف إلى الأنماط ومسائل الجمع والرسم. مناسب للمنزل والروضة، بصيغة PDF وأسلوب تلويني ممتع للأطفال من 3 إلى 6 سنوات.",
         "price": "299.90",
@@ -88,6 +115,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "مغامرات لولو: الألوان والأشكال | Lulu'nun Maceraları: Renkler ve Şekiller",
+        "game_type": "colors_shapes",
         "short_description": "كتاب PDF ثنائي اللغة عربي–تركي لاكتشاف الألوان والأشكال من خلال التلوين والبحث والرسم.",
         "description": "كتاب أنشطة ثنائي اللغة من 7 صفحات يساعد الأطفال من 3 إلى 6 سنوات على تعلّم الألوان والأشكال بالعربية والتركية، مع أنشطة توصيل ولعبة بحث وتمارين رسم وتلوين. يتضمن الكلمات التركية الأساسية بنطق عربي مبسّط عند الحاجة، وهو مناسب للمنزل أو الروضة.",
         "price": "289.90",
@@ -97,6 +125,7 @@ SEED_PRODUCTS = [
     },
     {
         "title": "مغامرات لولو: الحيوانات والكلمات | Lulu'nun Maceraları: Hayvanlar ve Kelimeler",
+        "game_type": "animals",
         "short_description": "كتاب PDF ثنائي اللغة عربي–تركي يتعرّف فيه الطفل إلى الحيوانات وكلماتها وبيئاتها من خلال التلوين والرسم.",
         "description": "كتاب أنشطة ثنائي اللغة من 7 صفحات يعرّف الأطفال من 3 إلى 6 سنوات بالحيوانات وأسمائها بالعربية والتركية، مع نطق عربي مبسّط للكلمات التركية. يتضمن أنشطة مطابقة الحيوان ببيئته وطعامه، وصفحة للرسم وقصة صغيرة لتنمية اللغة والخيال.",
         "price": "299.90",
@@ -164,6 +193,7 @@ def init_db():
             description TEXT NOT NULL DEFAULT '',
             price TEXT NOT NULL DEFAULT '0',
             image_url TEXT NOT NULL DEFAULT '',
+            game_type TEXT NOT NULL DEFAULT '',
             payment_url TEXT NOT NULL DEFAULT '',
             download_url TEXT NOT NULL DEFAULT '',
             created_at TEXT NOT NULL,
@@ -179,6 +209,19 @@ def init_db():
         );
         """
     )
+
+    product_columns = {
+        row[1] for row in db.execute("PRAGMA table_info(products)").fetchall()
+    }
+    if "game_type" not in product_columns:
+        db.execute(
+            "ALTER TABLE products ADD COLUMN game_type TEXT NOT NULL DEFAULT ''"
+        )
+        for title, game_type in GAME_TYPE_BY_TITLE.items():
+            db.execute(
+                "UPDATE products SET game_type = ? WHERE title = ?",
+                (game_type, title),
+            )
 
     # Safe, in-place migration for existing Render SQLite databases.
     order_columns = {
@@ -213,13 +256,13 @@ def init_db():
         if exists is None:
             db.execute(
                 """INSERT INTO products
-                   (title, short_description, description, price, image_url,
+                   (title, short_description, description, price, image_url, game_type,
                     payment_url, download_url, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     product["title"], product["short_description"],
                     product["description"], product["price"],
-                    product["image_url"], product["payment_url"],
+                    product["image_url"], product["game_type"], product["payment_url"],
                     product["download_url"], now, now,
                 ),
             )
@@ -285,7 +328,12 @@ def admin_required(view):
 
 @app.context_processor
 def inject_globals():
-    return {"store_name": os.getenv("STORE_NAME", "متجري الرقمي")}
+    return {
+        "store_name": os.getenv("STORE_NAME", "متجري الرقمي"),
+        "game_type_options": GAME_TYPE_OPTIONS,
+        "game_type_keys": GAME_TYPE_KEYS,
+        "game_type_labels": dict(GAME_TYPE_OPTIONS),
+    }
 
 
 @app.after_request
@@ -471,6 +519,7 @@ def admin():
 
 
 def product_form_values():
+    selected_game_type = request.form.get("game_type", "").strip()
     return {
         "title": request.form.get("title", "").strip(),
         "short_description": request.form.get("short_description", "").strip(),
@@ -478,6 +527,7 @@ def product_form_values():
         "price": request.form.get("price", "").strip(),
         "image_url": request.form.get("image_url", "").strip(),
         "payment_url": request.form.get("payment_url", "").strip(),
+        "game_type": selected_game_type if selected_game_type in GAME_TYPE_KEYS else "",
     }
 
 
@@ -517,8 +567,8 @@ def add_product():
         db.execute(
             """INSERT INTO products
                (title, short_description, description, price, image_url,
-                payment_url, download_url, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                payment_url, game_type, download_url, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (*data.values(), now, now),
         )
         db.commit()
@@ -553,7 +603,7 @@ def edit_product(product_id):
         data["download_url"] = new_file or item["download_url"]
         db.execute(
             """UPDATE products SET title=?, short_description=?, description=?,
-               price=?, image_url=?, payment_url=?, download_url=?, updated_at=?
+               price=?, image_url=?, payment_url=?, game_type=?, download_url=?, updated_at=?
                WHERE id=?""",
             (*data.values(), datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), product_id),
         )
