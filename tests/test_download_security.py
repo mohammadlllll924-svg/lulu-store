@@ -100,6 +100,14 @@ class PrivateDownloadTests(unittest.TestCase):
                 self.assertIn(b"mini_games.js", response.data)
                 self.assertIn("لا حاجة إلى تنزيل اللعبة".encode(), response.data)
 
+    def test_every_seed_product_declares_a_private_pdf_and_browser_game(self):
+        self.assertEqual(len(store.SEED_PRODUCTS), 8)
+        for product in store.SEED_PRODUCTS:
+            with self.subTest(title=product["title"]):
+                self.assertTrue(product["download_url"].endswith(".pdf"))
+                self.assertNotIn("/static/", product["download_url"])
+                self.assertIn(product["game_type"], store.GAME_TYPE_KEYS)
+
     def test_store_cards_link_to_browser_games(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
@@ -147,6 +155,43 @@ class PrivateDownloadTests(unittest.TestCase):
         self.assertEqual(product["game_type"], "coloring")
         self.assertNotEqual(product["download_url"], "secret-book.pdf")
         self.assertTrue((store.PRIVATE_DOWNLOADS_DIR / product["download_url"]).is_file())
+
+    def test_admin_login_rejects_external_next_redirect(self):
+        response = self.client.post(
+            "/admin/login?next=https://evil.example/steal",
+            data={"password": "test-admin-password"},
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["Location"], "/admin")
+
+    def test_deleting_product_removes_its_unreferenced_private_pdf(self):
+        with self.client.session_transaction() as session:
+            session["admin_logged_in"] = True
+        response = self.client.post(
+            "/admin/products/new",
+            data={
+                "title": "منتج حذف اختباري",
+                "price": "1.00",
+                "short_description": "اختبار",
+                "description": "اختبار حذف ملف خاص",
+                "image_url": "",
+                "payment_url": "https://www.shopier.com/test",
+                "game_type": "coloring",
+                "download_file": (BytesIO(b"%PDF-1.4\ndelete fixture\n"), "delete.pdf"),
+            },
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(response.status_code, 302)
+        with store.app.app_context():
+            product = store.get_db().execute(
+                "SELECT id, download_url FROM products WHERE title = ?",
+                ("منتج حذف اختباري",),
+            ).fetchone()
+        private_path = store.PRIVATE_DOWNLOADS_DIR / product["download_url"]
+        self.assertTrue(private_path.exists())
+        response = self.client.post(f"/admin/products/{product['id']}/delete")
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(private_path.exists())
 
     def test_only_admin_session_can_mark_an_order_paid(self):
         order_id, _token = self.create_order("pending")

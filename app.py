@@ -111,7 +111,7 @@ SEED_PRODUCTS = [
         "price": "299.90",
         "image_url": "",
         "payment_url": os.getenv("SHOPIER_LULU_NUMBERS_PAYMENT_URL", ""),
-        "download_url": "",
+        "download_url": "lulu-numbers-ar-tr.pdf",
     },
     {
         "title": "مغامرات لولو: الألوان والأشكال | Lulu'nun Maceraları: Renkler ve Şekiller",
@@ -121,7 +121,7 @@ SEED_PRODUCTS = [
         "price": "289.90",
         "image_url": "",
         "payment_url": os.getenv("SHOPIER_LULU_COLORS_PAYMENT_URL", ""),
-        "download_url": "",
+        "download_url": "lulu-colors-shapes-ar-tr.pdf",
     },
     {
         "title": "مغامرات لولو: الحيوانات والكلمات | Lulu'nun Maceraları: Hayvanlar ve Kelimeler",
@@ -131,7 +131,7 @@ SEED_PRODUCTS = [
         "price": "299.90",
         "image_url": "",
         "payment_url": os.getenv("SHOPIER_LULU_ANIMALS_PAYMENT_URL", ""),
-        "download_url": "",
+        "download_url": "lulu-animals-ar-tr.pdf",
     },
 ]
 
@@ -180,6 +180,38 @@ def private_file_exists(filename):
         return False
     candidate = (PRIVATE_DOWNLOADS_DIR / safe_name).resolve()
     return candidate.parent == PRIVATE_DOWNLOADS_DIR and candidate.is_file()
+
+
+def remove_private_file_if_unreferenced(db, filename, excluding_product_id=None):
+    """Delete an old private PDF only when no product still references it."""
+    safe_name = normalize_private_filename(filename)
+    if not safe_name:
+        return
+    query = "SELECT COUNT(*) FROM products WHERE download_url = ?"
+    params = [safe_name]
+    if excluding_product_id is not None:
+        query += " AND id != ?"
+        params.append(excluding_product_id)
+    if db.execute(query, params).fetchone()[0]:
+        return
+    candidate = (PRIVATE_DOWNLOADS_DIR / safe_name).resolve()
+    if candidate.parent == PRIVATE_DOWNLOADS_DIR:
+        try:
+            candidate.unlink(missing_ok=True)
+        except OSError:
+            app.logger.warning("Could not remove unused private PDF %s", candidate)
+
+
+def safe_admin_next(value):
+    """Allow only same-site absolute paths after administrator login."""
+    if not value:
+        return url_for("admin")
+    parsed = urlsplit(value)
+    if parsed.scheme or parsed.netloc or not parsed.path.startswith("/"):
+        return url_for("admin")
+    if parsed.path.startswith("//"):
+        return url_for("admin")
+    return value
 
 
 def init_db():
@@ -250,7 +282,7 @@ def init_db():
     now = datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
     for product in SEED_PRODUCTS:
         exists = db.execute(
-            "SELECT 1 FROM products WHERE title = ? LIMIT 1",
+            "SELECT id, game_type, download_url FROM products WHERE title = ? LIMIT 1",
             (product["title"],),
         ).fetchone()
         if exists is None:
@@ -266,8 +298,23 @@ def init_db():
                     product["download_url"], now, now,
                 ),
             )
+        else:
+            # Complete only missing stock metadata. Never replace a custom
+            # administrator-selected game or private uploaded filename.
+            missing_fields = {}
+            if not exists["game_type"] and product["game_type"]:
+                missing_fields["game_type"] = product["game_type"]
+            if not exists["download_url"] and product["download_url"]:
+                missing_fields["download_url"] = product["download_url"]
+            if missing_fields:
+                assignments = ", ".join(f"{field} = ?" for field in missing_fields)
+                db.execute(
+                    f"UPDATE products SET {assignments}, updated_at = ? WHERE id = ?",
+                    (*missing_fields.values(), now, exists["id"]),
+                )
         # Existing rows are intentionally left unchanged here so administrator
-        # edits and uploaded private-file names survive restarts and deployments.
+        # edits and uploaded private-file names survive restarts and deployments;
+        # only truly blank stock metadata is completed above.
 
     # Update only the known previous stock descriptions; customized admin copy
     # is preserved field-by-field, and payment/file settings are never touched.
@@ -487,7 +534,7 @@ def admin_login():
         if secrets.compare_digest(request.form.get("password", ""), ADMIN_PASSWORD):
             session.clear()
             session["admin_logged_in"] = True
-            return redirect(request.args.get("next") or url_for("admin"))
+            return redirect(safe_admin_next(request.args.get("next")))
         flash("كلمة المرور غير صحيحة.", "error")
     return render_template("admin.html", login=True)
 
@@ -608,6 +655,8 @@ def edit_product(product_id):
             (*data.values(), datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"), product_id),
         )
         db.commit()
+        if new_file and new_file != item["download_url"]:
+            remove_private_file_if_unreferenced(db, item["download_url"], product_id)
         flash("تم تحديث المنتج. رابط التسليم يظل محمياً ولا يظهر في صفحة المنتج.", "success")
         return redirect(url_for("admin"))
     return render_template(
@@ -620,8 +669,14 @@ def edit_product(product_id):
 @admin_required
 def delete_product(product_id):
     db = get_db()
+    item = db.execute(
+        "SELECT download_url FROM products WHERE id = ?", (product_id,)
+    ).fetchone()
+    if item is None:
+        abort(404)
     db.execute("DELETE FROM products WHERE id = ?", (product_id,))
     db.commit()
+    remove_private_file_if_unreferenced(db, item["download_url"])
     flash("تم حذف المنتج.", "success")
     return redirect(url_for("admin"))
 
