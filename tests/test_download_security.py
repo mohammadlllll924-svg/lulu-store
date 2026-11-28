@@ -87,7 +87,8 @@ class PrivateDownloadTests(unittest.TestCase):
         ]
         game_types = {product["game_type"] for product in seeded_products}
         self.assertEqual(game_types, store.GAME_TYPE_KEYS)
-        self.assertEqual(len(seeded_products), len(store.GAME_TYPE_OPTIONS))
+        self.assertEqual(len(seeded_products), len(store.SEED_PRODUCTS))
+        self.assertGreaterEqual(len(seeded_products), len(store.GAME_TYPE_OPTIONS))
 
         for product in seeded_products:
             with self.subTest(game_type=product["game_type"]):
@@ -101,12 +102,25 @@ class PrivateDownloadTests(unittest.TestCase):
                 self.assertIn("لا حاجة إلى تنزيل اللعبة".encode(), response.data)
 
     def test_every_seed_product_declares_a_private_pdf_and_browser_game(self):
-        self.assertEqual(len(store.SEED_PRODUCTS), 8)
+        self.assertEqual(len(store.SEED_PRODUCTS), 12)
         for product in store.SEED_PRODUCTS:
             with self.subTest(title=product["title"]):
                 self.assertTrue(product["download_url"].endswith(".pdf"))
                 self.assertNotIn("/static/", product["download_url"])
                 self.assertIn(product["game_type"], store.GAME_TYPE_KEYS)
+
+    def test_new_products_are_pending_without_public_or_payment_links(self):
+        new_titles = {
+            "لولو ومشاعرنا",
+            "حديقة لولو الصغيرة",
+            "تجارب علمية صغيرة مع لولو",
+            "أصدقاء الطبيعة مع لولو",
+        }
+        for title in new_titles:
+            product = next(item for item in store.SEED_PRODUCTS if item["title"] == title)
+            self.assertEqual(product["payment_url"], "")
+            self.assertNotIn("/static/", product["download_url"])
+            self.assertFalse((store.PRIVATE_DOWNLOADS_DIR / product["download_url"]).exists())
 
     def test_store_cards_link_to_browser_games(self):
         response = self.client.get("/")

@@ -43,7 +43,7 @@ GAME_TYPE_OPTIONS = [
 ]
 GAME_TYPE_KEYS = {game_type for game_type, _label in GAME_TYPE_OPTIONS}
 SERIES_NAME = "سلسلة لولو المنقّحة 2026"
-SERIES_NOTE = "ثمانية كتب وأنشطة ثنائية اللغة للأطفال من 3 إلى 6 سنوات"
+SERIES_NOTE = "سلسلة منقّحة من ثمانية كتب، مع أربعة منتجات تعليمية جديدة قيد التجهيز للأطفال"
 GAME_TYPE_BY_TITLE = {
     "ألوان وحروف مع لولو": "letters_colors",
     "مغامرات لولو — كتاب التلوين": "coloring",
@@ -53,6 +53,10 @@ GAME_TYPE_BY_TITLE = {
     "مغامرات لولو: الأرقام | Lulu'nun Maceraları: Sayılar": "numbers",
     "مغامرات لولو: الألوان والأشكال | Lulu'nun Maceraları: Renkler ve Şekiller": "colors_shapes",
     "مغامرات لولو: الحيوانات والكلمات | Lulu'nun Maceraları: Hayvanlar ve Kelimeler": "animals",
+    "لولو ومشاعرنا": "brave_bear",
+    "حديقة لولو الصغيرة": "animals",
+    "تجارب علمية صغيرة مع لولو": "colors_shapes",
+    "أصدقاء الطبيعة مع لولو": "coloring",
 }
 SEED_PRODUCTS = [
     {
@@ -134,6 +138,46 @@ SEED_PRODUCTS = [
         "image_url": "",
         "payment_url": os.getenv("SHOPIER_LULU_ANIMALS_PAYMENT_URL", ""),
         "download_url": "lulu-animals-ar-tr.pdf",
+    },
+    {
+        "title": "لولو ومشاعرنا",
+        "game_type": "brave_bear",
+        "short_description": "منتج جديد قيد التجهيز · قصة وأنشطة لطيفة للتعرف إلى المشاعر وطلب المساندة.",
+        "description": "كتاب أنشطة عربي–تركي للأطفال من 3 إلى 6 سنوات يساعدهم على تسمية مشاعرهم والتعبير عنها من خلال الوجوه والألوان ومواقف يومية بسيطة. ملف PDF الخاص سيُرفع لاحقًا، واللعبة التفاعلية متاحة الآن.",
+        "price": "19.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-feelings-ar-tr.pdf",
+    },
+    {
+        "title": "حديقة لولو الصغيرة",
+        "game_type": "animals",
+        "short_description": "منتج جديد قيد التجهيز · حيوانات ونباتات ومفردات من الحديقة بالعربية والتركية.",
+        "description": "كتاب أنشطة عربي–تركي للأطفال من 3 إلى 6 سنوات عن الزهور والأشجار والحشرات والطيور، مع مطابقة ورسم ومفردات قصيرة تساعد الطفل على ملاحظة الطبيعة بأمان. ملف PDF الخاص سيُرفع لاحقًا.",
+        "price": "21.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-little-garden-ar-tr.pdf",
+    },
+    {
+        "title": "تجارب علمية صغيرة مع لولو",
+        "game_type": "colors_shapes",
+        "short_description": "منتج جديد قيد التجهيز · أسئلة وتجارب منزلية بسيطة عن الماء والضوء والمواد.",
+        "description": "كتاب تجارب مبسطة للأطفال من 4 إلى 7 سنوات، يطرح أسئلة عن الطفو والذوبان والظل والألوان باستخدام أدوات منزلية آمنة وتحت إشراف شخص بالغ. لا تُنفذ أي تجربة خطرة أو قرب الحرارة.",
+        "price": "22.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-small-science-ar-tr.pdf",
+    },
+    {
+        "title": "أصدقاء الطبيعة مع لولو",
+        "game_type": "coloring",
+        "short_description": "منتج جديد قيد التجهيز · صفحات تلوين ورسم عن العناية بالطبيعة والحيوانات.",
+        "description": "كتاب تلوين عربي–تركي للأطفال من 3 إلى 6 سنوات يشجع على احترام الماء والنبات والحيوانات، مع صفحات رسم ومساحات لاقتراح فعل لطيف يمكن للعائلة القيام به في الخارج.",
+        "price": "18.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-nature-friends-ar-tr.pdf",
     },
 ]
 
