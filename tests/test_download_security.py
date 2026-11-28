@@ -71,6 +71,13 @@ class PrivateDownloadTests(unittest.TestCase):
         self.assertIn("no-store", response.headers.get("Cache-Control", ""))
         response.close()
 
+    def test_catalog_hides_products_without_private_pdf_or_shopier_link(self):
+        response = self.client.get("/")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("ألوان وحروف مع لولو".encode(), response.data)
+        self.assertNotIn("مغامرات لولو — كتاب التلوين".encode(), response.data)
+        self.assertNotIn("مغامرات لولو: الأرقام".encode(), response.data)
+
     def test_product_page_does_not_expose_a_file_url(self):
         response = self.client.get(f"/product/{self.product_id}")
         self.assertEqual(response.status_code, 200)

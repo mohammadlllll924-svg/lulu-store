@@ -304,6 +304,10 @@ def index():
     products = get_db().execute(
         "SELECT * FROM products ORDER BY id DESC"
     ).fetchall()
+    products = [
+        product for product in products
+        if product["payment_url"] and private_file_exists(product["download_url"])
+    ]
     return render_template("index.html", products=products)
 
 
