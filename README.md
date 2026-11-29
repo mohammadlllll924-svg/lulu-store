@@ -9,7 +9,7 @@
 - لا تُعرض روابط ملفات PDF في صفحات المنتجات أو صفحة النجاح العامة.
 - ينشئ المتجر طلباً بحالة `pending` ورمز تنزيل عشوائياً. مسار التنزيل يرفض أي طلب غير مدفوع أو يحمل رمزاً غير صحيح.
 - صفحة العودة من Shopier ليست إثباتاً للدفع. بعد التأكد من العملية في لوحة Shopier، غيّر حالة الطلب إلى «مدفوع» من `/admin`. لن يظهر رابط التنزيل قبل ذلك.
-- ارفع ملفات PDF من شاشة إضافة/تعديل المنتج في لوحة المدير. تُحفظ الملفات في `PRIVATE_DOWNLOADS_DIR` باسم داخلي عشوائي.
+- ارفع ملفات PDF من شاشة إضافة/تعديل المنتج في لوحة المدير. عند تفعيل R2 تُحفظ الملفات في Bucket خاص باسم داخلي عشوائي؛ وإلا تُحفظ محليًا في `PRIVATE_DOWNLOADS_DIR`.
 - لا تضع ملفات العملاء في `static/` ولا ترفع مجلد `private_downloads/` إلى GitHub.
 
 ## ألعاب المتصفح داخل صفحات المنتجات
@@ -37,7 +37,18 @@
 
 ## إعداد Render
 
-اضبط `ADMIN_PASSWORD` و`SECRET_KEY` بقيم قوية في إعدادات البيئة. أضف Render Persistent Disk وثبّته على `/var/data`، ثم اضبط:
+اضبط `ADMIN_PASSWORD` و`SECRET_KEY` بقيم قوية في إعدادات البيئة. للتخزين الدائم الموصى به عبر Cloudflare R2، اضبط المتغيرات التالية في خدمة Render:
+
+```text
+STORAGE_BACKEND=r2
+R2_BUCKET=lulu-private-pdfs
+R2_ENDPOINT_URL=https://ACCOUNT_ID.r2.cloudflarestorage.com
+R2_ACCESS_KEY_ID=...
+R2_SECRET_ACCESS_KEY=...
+R2_OBJECT_PREFIX=private
+```
+
+اجعل الـBucket خاصًا ولا تفعّل Public Access. لا تضع مفاتيح R2 في GitHub أو داخل ملفات المشروع. وللتشغيل المحلي دون R2، اترك `STORAGE_BACKEND` فارغًا. بديل التخزين المحلي في Render هو إضافة Persistent Disk وتثبيته على `/var/data`، ثم ضبط:
 
 ```text
 PRIVATE_DOWNLOADS_DIR=/var/data/private_downloads
@@ -45,7 +56,7 @@ DATABASE_PATH=/var/data/store.db
 SESSION_COOKIE_SECURE=true
 ```
 
-بعد النشر، افتح `/admin`، وارفع ملفات PDF لكل منتج، وأدخل رابط الدفع الحقيقي في Shopier. لا تُفعّل منتجاً للبيع قبل وجود الملف ورابط الدفع.
+بعد النشر، افتح `/admin`، وارفع ملفات PDF لكل منتج؛ عند تفعيل R2 تُرفع مباشرة إلى التخزين الدائم الخاص. أدخل رابط الدفع الحقيقي في Shopier بعد التأكد من وجود الملف. لا تُفعّل منتجاً للبيع قبل وجود الملف ورابط الدفع.
 
 ## بناء ملفات PDF الخاصة
 
@@ -55,7 +66,7 @@ SESSION_COOKIE_SECURE=true
 python3 scripts/build_private_pdfs.py private_downloads
 ```
 
-لا تنقل هذه الملفات إلى `static/` ولا ترفعها إلى GitHub؛ مجلد `private_downloads/` مستثنى من Git. في Render، ثبّت Persistent Disk على `/var/data` واضبط `PRIVATE_DOWNLOADS_DIR=/var/data/private_downloads`، ثم ارفع ملفات PDF الناتجة من `/admin` أو انسخها إلى مساحة التسليم الخاصة قبل تفعيل البيع.
+لا تنقل هذه الملفات إلى `static/` ولا ترفعها إلى GitHub؛ مجلد `private_downloads/` مستثنى من Git. مع R2 ارفع ملفات PDF الناتجة من `/admin`؛ أما التخزين المحلي في Render فيتطلب Persistent Disk على `/var/data` وضبط `PRIVATE_DOWNLOADS_DIR=/var/data/private_downloads`.
 
 ## ملاحظة تكامل الدفع
 

@@ -3,6 +3,7 @@ import hmac
 import os
 import secrets
 import sqlite3
+from io import BytesIO
 from datetime import datetime, timezone
 from functools import wraps
 from pathlib import Path
@@ -11,9 +12,16 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from dotenv import load_dotenv
 from flask import (
     Flask, abort, flash, g, redirect, render_template, request,
-    send_from_directory, session, url_for,
+    send_file, send_from_directory, session, url_for,
 )
 from werkzeug.utils import secure_filename
+
+try:
+    import boto3
+    from botocore.exceptions import ClientError
+except ImportError:  # Local tests can use the filesystem without boto3 installed.
+    boto3 = None
+    ClientError = Exception
 
 load_dotenv()
 
@@ -27,6 +35,12 @@ PRIVATE_DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local").strip().lower()
+R2_BUCKET = os.getenv("R2_BUCKET", "").strip()
+R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "").strip()
+R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "").strip()
+R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "").strip()
+R2_OBJECT_PREFIX = os.getenv("R2_OBJECT_PREFIX", "private").strip("/") or "private"
 
 SHOPIER_LULU_BOOK_PAYMENT_URL = os.getenv(
     "SHOPIER_LULU_BOOK_PAYMENT_URL",
@@ -221,10 +235,46 @@ def normalize_private_filename(value):
     return safe_name
 
 
+def r2_client():
+    if boto3 is None:
+        raise RuntimeError("R2 storage requires the boto3 package.")
+    missing = [
+        name for name, value in {
+            "R2_BUCKET": R2_BUCKET,
+            "R2_ENDPOINT_URL": R2_ENDPOINT_URL,
+            "R2_ACCESS_KEY_ID": R2_ACCESS_KEY_ID,
+            "R2_SECRET_ACCESS_KEY": R2_SECRET_ACCESS_KEY,
+        }.items() if not value
+    ]
+    if missing:
+        raise RuntimeError("Missing R2 environment variables: " + ", ".join(missing))
+    return boto3.client(
+        "s3",
+        endpoint_url=R2_ENDPOINT_URL,
+        aws_access_key_id=R2_ACCESS_KEY_ID,
+        aws_secret_access_key=R2_SECRET_ACCESS_KEY,
+        region_name="auto",
+    )
+
+
+def storage_object_key(filename):
+    safe_name = normalize_private_filename(filename)
+    return f"{R2_OBJECT_PREFIX}/{safe_name}" if safe_name else ""
+
+
 def private_file_exists(filename):
     safe_name = normalize_private_filename(filename)
     if not safe_name:
         return False
+    if STORAGE_BACKEND == "r2":
+        try:
+            r2_client().head_object(Bucket=R2_BUCKET, Key=storage_object_key(safe_name))
+            return True
+        except ClientError:
+            return False
+        except Exception:
+            app.logger.exception("Could not check R2 object %s", safe_name)
+            return False
     candidate = (PRIVATE_DOWNLOADS_DIR / safe_name).resolve()
     return candidate.parent == PRIVATE_DOWNLOADS_DIR and candidate.is_file()
 
@@ -240,6 +290,14 @@ def remove_private_file_if_unreferenced(db, filename, excluding_product_id=None)
         query += " AND id != ?"
         params.append(excluding_product_id)
     if db.execute(query, params).fetchone()[0]:
+        return
+    if STORAGE_BACKEND == "r2":
+        try:
+            r2_client().delete_object(
+                Bucket=R2_BUCKET, Key=storage_object_key(safe_name)
+            )
+        except Exception:
+            app.logger.exception("Could not remove unused R2 object %s", safe_name)
         return
     candidate = (PRIVATE_DOWNLOADS_DIR / safe_name).resolve()
     if candidate.parent == PRIVATE_DOWNLOADS_DIR:
@@ -660,6 +718,19 @@ def download_order(order_id):
     if not filename or not private_file_exists(filename):
         abort(404)
     download_name = secure_filename(order["title"]) or "digital-product"
+    if STORAGE_BACKEND == "r2":
+        try:
+            object_response = r2_client().get_object(
+                Bucket=R2_BUCKET, Key=storage_object_key(filename)
+            )
+            return send_file(
+                BytesIO(object_response["Body"].read()),
+                as_attachment=True,
+                download_name=f"{download_name}.pdf",
+                mimetype="application/pdf",
+            )
+        except ClientError:
+            abort(404)
     return send_from_directory(
         str(PRIVATE_DOWNLOADS_DIR), filename,
         as_attachment=True,
@@ -757,6 +828,18 @@ def store_uploaded_pdf():
     if header != b"%PDF-":
         raise ValueError("الملف لا يبدو ملف PDF صالحاً.")
     stored_name = f"{secrets.token_hex(16)}.pdf"
+    if STORAGE_BACKEND == "r2":
+        try:
+            r2_client().put_object(
+                Bucket=R2_BUCKET,
+                Key=storage_object_key(stored_name),
+                Body=uploaded.stream,
+                ContentType="application/pdf",
+            )
+        except Exception as error:
+            app.logger.exception("Could not upload PDF to R2")
+            raise ValueError("تعذر رفع ملف PDF إلى التخزين الدائم؛ تحقق من إعدادات R2.") from error
+        return stored_name
     uploaded.save(PRIVATE_DOWNLOADS_DIR / stored_name)
     return stored_name
 
