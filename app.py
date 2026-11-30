@@ -43,12 +43,18 @@ PRIVATE_DOWNLOADS_DIR.mkdir(parents=True, exist_ok=True)
 ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)
 MAX_UPLOAD_BYTES = 25 * 1024 * 1024
-STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "local").strip().lower()
 R2_BUCKET = os.getenv("R2_BUCKET", "").strip()
 R2_ENDPOINT_URL = os.getenv("R2_ENDPOINT_URL", "").strip()
 R2_ACCESS_KEY_ID = os.getenv("R2_ACCESS_KEY_ID", "").strip()
 R2_SECRET_ACCESS_KEY = os.getenv("R2_SECRET_ACCESS_KEY", "").strip()
 R2_OBJECT_PREFIX = os.getenv("R2_OBJECT_PREFIX", "private").strip("/") or "private"
+STORAGE_BACKEND = os.getenv("STORAGE_BACKEND", "").strip().lower()
+if not STORAGE_BACKEND:
+    STORAGE_BACKEND = (
+        "r2"
+        if all((R2_BUCKET, R2_ENDPOINT_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY))
+        else "local"
+    )
 
 SHOPIER_LULU_BOOK_PAYMENT_URL = os.getenv(
     "SHOPIER_LULU_BOOK_PAYMENT_URL",
