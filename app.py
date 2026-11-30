@@ -54,6 +54,11 @@ SHOPIER_LULU_BOOK_PAYMENT_URL = os.getenv(
     "SHOPIER_LULU_BOOK_PAYMENT_URL",
     "",
 )
+KNOWN_PAYMENT_URLS = {
+    "ألوان وحروف مع لولو": SHOPIER_LULU_BOOK_PAYMENT_URL or "https://shopier.com/53598886",
+    "مغامرات لولو — كتاب التلوين": "https://shopier.com/53599752",
+    "حزمة أوراق العمل الأولى مع لولو": "https://shopier.com/53600162",
+}
 GAME_TYPE_OPTIONS = [
     ("letters_colors", "مطابقة الحروف والألوان"),
     ("coloring", "التلوين التفاعلي"),
@@ -489,10 +494,11 @@ def init_db():
     now = datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds")
     for product in SEED_PRODUCTS:
         exists = db.execute(
-            "SELECT id, game_type, download_url FROM products WHERE title = ? LIMIT 1",
+            "SELECT id, game_type, download_url, payment_url FROM products WHERE title = ? LIMIT 1",
             (product["title"],),
         ).fetchone()
         if exists is None:
+            payment_url = KNOWN_PAYMENT_URLS.get(product["title"], product["payment_url"])
             db.execute(
                 """INSERT INTO products
                    (title, short_description, description, price, image_url, game_type,
@@ -501,7 +507,7 @@ def init_db():
                 (
                     product["title"], product["short_description"],
                     product["description"], product["price"],
-                    product["image_url"], product["game_type"], product["payment_url"],
+                    product["image_url"], product["game_type"], payment_url,
                     product["download_url"], now, now,
                 ),
             )
@@ -513,6 +519,9 @@ def init_db():
                 missing_fields["game_type"] = product["game_type"]
             if not exists["download_url"] and product["download_url"]:
                 missing_fields["download_url"] = product["download_url"]
+            known_payment_url = KNOWN_PAYMENT_URLS.get(product["title"], "")
+            if not exists["payment_url"] and known_payment_url:
+                missing_fields["payment_url"] = known_payment_url
             if missing_fields:
                 assignments = ", ".join(f"{field} = ?" for field in missing_fields)
                 db.execute(
