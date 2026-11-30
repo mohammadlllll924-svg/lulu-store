@@ -17,6 +17,13 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 try:
+    import psycopg
+    from psycopg.rows import dict_row
+except ImportError:  # Local SQLite tests do not require the Postgres driver.
+    psycopg = None
+    dict_row = None
+
+try:
     import boto3
     from botocore.exceptions import ClientError
 except ImportError:  # Local tests can use the filesystem without boto3 installed.
@@ -27,6 +34,7 @@ load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent
 DATABASE = Path(os.getenv("DATABASE_PATH", BASE_DIR / "store.db"))
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
 PRIVATE_DOWNLOADS_DIR = Path(
     os.getenv("PRIVATE_DOWNLOADS_DIR", BASE_DIR / "private_downloads")
 ).resolve()
@@ -200,6 +208,7 @@ app = Flask(__name__)
 app.config.update(
     SECRET_KEY=SECRET_KEY,
     DATABASE=str(DATABASE),
+    DATABASE_URL=DATABASE_URL,
     MAX_CONTENT_LENGTH=MAX_UPLOAD_BYTES,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
@@ -209,11 +218,49 @@ app.config.update(
 )
 
 
+class PostgresConnection:
+    """Small compatibility layer for the existing parameterized SQL calls."""
+
+    is_postgres = True
+
+    def __init__(self, connection):
+        self.connection = connection
+
+    def execute(self, query, params=()):
+        return self.connection.execute(query.replace("?", "%s"), params)
+
+    def commit(self):
+        self.connection.commit()
+
+    def rollback(self):
+        self.connection.rollback()
+
+    def close(self):
+        self.connection.close()
+
+
+def is_postgres_db(db):
+    return getattr(db, "is_postgres", False)
+
+
 def get_db():
     if "db" not in g:
-        g.db = sqlite3.connect(app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row
-        g.db.execute("PRAGMA foreign_keys = ON")
+        database_url = app.config.get("DATABASE_URL", "").strip()
+        if database_url:
+            if psycopg is None:
+                raise RuntimeError(
+                    "DATABASE_URL is configured but psycopg is not installed."
+                )
+            normalized_url = database_url
+            if normalized_url.startswith("postgres://"):
+                normalized_url = "postgresql://" + normalized_url[len("postgres://"):]
+            g.db = PostgresConnection(
+                psycopg.connect(normalized_url, row_factory=dict_row)
+            )
+        else:
+            g.db = sqlite3.connect(app.config["DATABASE"])
+            g.db.row_factory = sqlite3.Row
+            g.db.execute("PRAGMA foreign_keys = ON")
     return g.db
 
 
@@ -284,12 +331,12 @@ def remove_private_file_if_unreferenced(db, filename, excluding_product_id=None)
     safe_name = normalize_private_filename(filename)
     if not safe_name:
         return
-    query = "SELECT COUNT(*) FROM products WHERE download_url = ?"
+    query = "SELECT COUNT(*) AS total FROM products WHERE download_url = ?"
     params = [safe_name]
     if excluding_product_id is not None:
         query += " AND id != ?"
         params.append(excluding_product_id)
-    if db.execute(query, params).fetchone()[0]:
+    if db.execute(query, params).fetchone()["total"]:
         return
     if STORAGE_BACKEND == "r2":
         try:
@@ -319,47 +366,94 @@ def safe_admin_next(value):
     return value
 
 
+def table_columns(db, table_name):
+    if is_postgres_db(db):
+        rows = db.execute(
+            """SELECT column_name FROM information_schema.columns
+               WHERE table_schema = 'public' AND table_name = ?""",
+            (table_name,),
+        ).fetchall()
+        return {row["column_name"] for row in rows}
+    return {row[1] for row in db.execute(f"PRAGMA table_info({table_name})").fetchall()}
+
+
 def init_db():
     db = get_db()
-    db.executescript(
-        """
-        CREATE TABLE IF NOT EXISTS products (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            title TEXT NOT NULL,
-            short_description TEXT NOT NULL DEFAULT '',
-            description TEXT NOT NULL DEFAULT '',
-            price TEXT NOT NULL DEFAULT '0',
-            image_url TEXT NOT NULL DEFAULT '',
-            game_type TEXT NOT NULL DEFAULT '',
-            payment_url TEXT NOT NULL DEFAULT '',
-            download_url TEXT NOT NULL DEFAULT '',
-            created_at TEXT NOT NULL,
-            updated_at TEXT NOT NULL
-        );
-        CREATE TABLE IF NOT EXISTS orders (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            product_id INTEGER NOT NULL,
-            status TEXT NOT NULL DEFAULT 'pending',
-            created_at TEXT NOT NULL,
-            download_token_hash TEXT NOT NULL DEFAULT '',
-            FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
-        );
-        CREATE TABLE IF NOT EXISTS visit_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
-            visited_at TEXT NOT NULL,
-            path TEXT NOT NULL,
-            referrer TEXT NOT NULL DEFAULT '',
-            visitor_hash TEXT NOT NULL DEFAULT '',
-            user_agent TEXT NOT NULL DEFAULT ''
-        );
-        CREATE INDEX IF NOT EXISTS idx_visit_logs_visited_at ON visit_logs(visited_at);
-        CREATE INDEX IF NOT EXISTS idx_visit_logs_path ON visit_logs(path);
-        """
-    )
+    if is_postgres_db(db):
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS products (
+                id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                title TEXT NOT NULL,
+                short_description TEXT NOT NULL DEFAULT '',
+                description TEXT NOT NULL DEFAULT '',
+                price TEXT NOT NULL DEFAULT '0',
+                image_url TEXT NOT NULL DEFAULT '',
+                game_type TEXT NOT NULL DEFAULT '',
+                payment_url TEXT NOT NULL DEFAULT '',
+                download_url TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            )"""
+        )
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS orders (
+                id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                product_id BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT NOT NULL,
+                download_token_hash TEXT NOT NULL DEFAULT ''
+            )"""
+        )
+        db.execute(
+            """CREATE TABLE IF NOT EXISTS visit_logs (
+                id BIGINT GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY,
+                visited_at TEXT NOT NULL,
+                path TEXT NOT NULL,
+                referrer TEXT NOT NULL DEFAULT '',
+                visitor_hash TEXT NOT NULL DEFAULT '',
+                user_agent TEXT NOT NULL DEFAULT ''
+            )"""
+        )
+        db.execute("CREATE INDEX IF NOT EXISTS idx_visit_logs_visited_at ON visit_logs(visited_at)")
+        db.execute("CREATE INDEX IF NOT EXISTS idx_visit_logs_path ON visit_logs(path)")
+    else:
+        db.executescript(
+            """
+            CREATE TABLE IF NOT EXISTS products (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                short_description TEXT NOT NULL DEFAULT '',
+                description TEXT NOT NULL DEFAULT '',
+                price TEXT NOT NULL DEFAULT '0',
+                image_url TEXT NOT NULL DEFAULT '',
+                game_type TEXT NOT NULL DEFAULT '',
+                payment_url TEXT NOT NULL DEFAULT '',
+                download_url TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS orders (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                product_id INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending',
+                created_at TEXT NOT NULL,
+                download_token_hash TEXT NOT NULL DEFAULT '',
+                FOREIGN KEY(product_id) REFERENCES products(id) ON DELETE CASCADE
+            );
+            CREATE TABLE IF NOT EXISTS visit_logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                visited_at TEXT NOT NULL,
+                path TEXT NOT NULL,
+                referrer TEXT NOT NULL DEFAULT '',
+                visitor_hash TEXT NOT NULL DEFAULT '',
+                user_agent TEXT NOT NULL DEFAULT ''
+            );
+            CREATE INDEX IF NOT EXISTS idx_visit_logs_visited_at ON visit_logs(visited_at);
+            CREATE INDEX IF NOT EXISTS idx_visit_logs_path ON visit_logs(path);
+            """
+        )
 
-    product_columns = {
-        row[1] for row in db.execute("PRAGMA table_info(products)").fetchall()
-    }
+    product_columns = table_columns(db, "products")
     if "game_type" not in product_columns:
         db.execute(
             "ALTER TABLE products ADD COLUMN game_type TEXT NOT NULL DEFAULT ''"
@@ -371,9 +465,7 @@ def init_db():
             )
 
     # Safe, in-place migration for existing Render SQLite databases.
-    order_columns = {
-        row[1] for row in db.execute("PRAGMA table_info(orders)").fetchall()
-    }
+    order_columns = table_columns(db, "orders")
     if "download_token_hash" not in order_columns:
         db.execute(
             "ALTER TABLE orders ADD COLUMN download_token_hash TEXT NOT NULL DEFAULT ''"
@@ -640,19 +732,29 @@ def checkout(product_id):
 
     token = secrets.token_urlsafe(32)
     db = get_db()
-    cursor = db.execute(
-        """INSERT INTO orders
-           (product_id, status, created_at, download_token_hash)
-           VALUES (?, ?, ?, ?)""",
-        (
-            product_id,
-            "pending",
-            datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"),
-            hashlib.sha256(token.encode("utf-8")).hexdigest(),
-        ),
+    order_values = (
+        product_id,
+        "pending",
+        datetime.now(timezone.utc).replace(tzinfo=None).isoformat(timespec="seconds"),
+        hashlib.sha256(token.encode("utf-8")).hexdigest(),
     )
+    if is_postgres_db(db):
+        cursor = db.execute(
+            """INSERT INTO orders
+               (product_id, status, created_at, download_token_hash)
+               VALUES (?, ?, ?, ?) RETURNING id""",
+            order_values,
+        )
+        order_id = cursor.fetchone()["id"]
+    else:
+        cursor = db.execute(
+            """INSERT INTO orders
+               (product_id, status, created_at, download_token_hash)
+               VALUES (?, ?, ?, ?)""",
+            order_values,
+        )
+        order_id = cursor.lastrowid
     db.commit()
-    order_id = cursor.lastrowid
     success_url = url_for(
         "success", order_id=order_id, token=token, _external=True
     )

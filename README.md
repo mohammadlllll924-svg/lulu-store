@@ -48,6 +48,20 @@ R2_SECRET_ACCESS_KEY=...
 R2_OBJECT_PREFIX=private
 ```
 
+### قاعدة البيانات الدائمة
+
+يستخدم التطبيق SQLite تلقائيًا عندما يكون `DATABASE_URL` فارغًا (وهو الوضع المحلي والاختبارات)، ويستخدم Render Postgres تلقائيًا عند وجود `DATABASE_URL`. ضع **Internal Database URL** لقاعدة Render Postgres في Environment Variables للخدمة، ولا تضع الرابط في GitHub أو في الردود العامة. لا حاجة إلى `DATABASE_PATH` على Render بعد تفعيل Postgres.
+
+لترحيل قاعدة SQLite المحلية الحالية مع الحفاظ على أرقام المنتجات وروابط Shopier وأسماء ملفات PDF والطلبات وسجل الزيارات، خذ نسخة احتياطية ثم شغّل:
+
+```bash
+python scripts/migrate_sqlite_to_postgres.py \
+  --sqlite store.db \
+  --database-url "$DATABASE_URL"
+```
+
+ينشئ السكربت نسخة `store.backup-<timestamp>.db` قبل الكتابة، ويمكن تشغيله مرة أخرى بأمان. لا يرفع ملفات PDF إلى Postgres؛ تبقى ملفات التسليم في Cloudflare R2.
+
 اجعل الـBucket خاصًا ولا تفعّل Public Access. لا تضع مفاتيح R2 في GitHub أو داخل ملفات المشروع. وللتشغيل المحلي دون R2، اترك `STORAGE_BACKEND` فارغًا. بديل التخزين المحلي في Render هو إضافة Persistent Disk وتثبيته على `/var/data`، ثم ضبط:
 
 ```text
