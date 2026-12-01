@@ -75,6 +75,16 @@ BUNDLE_PRODUCT = {
     "download_url": "Complete_Kids_Series_Mega_Bundle.zip",
     "game_type": "",
 }
+ROUTINE_REWARD_BUNDLE_PRODUCT = {
+    "title": "سلسلة لولو للروتين والمكافآت | الباقة العربية الكاملة",
+    "short_description": "أربع ملفات PDF عربية متكاملة لمساعدة الأطفال على بناء الروتين والعادات الإيجابية بطريقة ممتعة.",
+    "description": "باقة رقمية عربية كاملة تضم أربعة ملفات PDF قابلة للطباعة: جدول الروتين الصباحي ووقت النوم، متابعة العادات الحسنة والصلاة، نظام النجوم والمكافآت، والمخطط الأسبوعي للأطفال. ملف ZIP واحد للتسليم بعد الدفع.",
+    "price": "399.90",
+    "image_url": "/static/images/routine-reward-series-bundle.jpg",
+    "payment_url": "https://shopier.com/53671780",
+    "download_url": "Kids_Routine_Reward_Mega_Bundle.zip",
+    "game_type": "",
+}
 GAME_TYPE_OPTIONS = [
     ("letters_colors", "مطابقة الحروف والألوان"),
     ("coloring", "التلوين التفاعلي"),
@@ -646,23 +656,24 @@ def init_db():
                 f"UPDATE products SET {assignments}, updated_at = ? WHERE id = ?",
                 (*changed.values(), now, row["id"]),
             )
-    bundle = db.execute(
-        "SELECT id FROM products WHERE title = ? LIMIT 1",
-        (BUNDLE_PRODUCT["title"],),
-    ).fetchone()
-    if bundle is None:
-        db.execute(
-            """INSERT INTO products
-               (title, short_description, description, price, image_url, game_type,
-                payment_url, download_url, created_at, updated_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (
-                BUNDLE_PRODUCT["title"], BUNDLE_PRODUCT["short_description"],
-                BUNDLE_PRODUCT["description"], BUNDLE_PRODUCT["price"],
-                BUNDLE_PRODUCT["image_url"], BUNDLE_PRODUCT["game_type"],
-                BUNDLE_PRODUCT["payment_url"], BUNDLE_PRODUCT["download_url"], now, now,
-            ),
-        )
+    for bundle_product in (BUNDLE_PRODUCT, ROUTINE_REWARD_BUNDLE_PRODUCT):
+        bundle = db.execute(
+            "SELECT id FROM products WHERE title = ? LIMIT 1",
+            (bundle_product["title"],),
+        ).fetchone()
+        if bundle is None:
+            db.execute(
+                """INSERT INTO products
+                   (title, short_description, description, price, image_url, game_type,
+                    payment_url, download_url, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    bundle_product["title"], bundle_product["short_description"],
+                    bundle_product["description"], bundle_product["price"],
+                    bundle_product["image_url"], bundle_product["game_type"],
+                    bundle_product["payment_url"], bundle_product["download_url"], now, now,
+                ),
+            )
     db.commit()
 
 
