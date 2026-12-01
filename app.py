@@ -65,6 +65,16 @@ KNOWN_PAYMENT_URLS = {
     "مغامرات لولو — كتاب التلوين": "https://shopier.com/53599752",
     "حزمة أوراق العمل الأولى مع لولو": "https://shopier.com/53600162",
 }
+BUNDLE_PRODUCT = {
+    "title": "Complete Kids Series Mega Bundle | باقة لولو التعليمية الكاملة",
+    "short_description": "باقة رقمية واحدة تضم خمسة كتب وأنشطة قابلة للطباعة للأطفال من 1 إلى 8 سنوات.",
+    "description": "باقة تعليمية رقمية كاملة تضم خمسة كتب PDF قابلة للطباعة: الكلمات الأولى، كتاب تلوين حيوانات الغابة، حزمة التتبع والكتابة، بطاقات مفردات بثلاث لغات، وقصة Barnaby's Bouncing Socks. ملف ZIP واحد للتسليم بعد الدفع.",
+    "price": "249.90",
+    "image_url": "/static/images/complete-kids-series-bundle.jpg",
+    "payment_url": "https://shopier.com/53670996",
+    "download_url": "Complete_Kids_Series_Mega_Bundle.zip",
+    "game_type": "",
+}
 GAME_TYPE_OPTIONS = [
     ("letters_colors", "مطابقة الحروف والألوان"),
     ("coloring", "التلوين التفاعلي"),
@@ -283,12 +293,12 @@ def close_db(exception=None):
 
 
 def normalize_private_filename(value):
-    """Accept only a PDF basename; never treat a stored value as a public URL."""
+    """Accept only a PDF or ZIP basename; never treat a stored value as a public URL."""
     if not value:
         return ""
     raw_name = Path(urlsplit(str(value).strip()).path).name
     safe_name = secure_filename(raw_name)
-    if not safe_name or Path(safe_name).suffix.lower() != ".pdf":
+    if not safe_name or Path(safe_name).suffix.lower() not in {".pdf", ".zip"}:
         return ""
     return safe_name
 
@@ -636,6 +646,23 @@ def init_db():
                 f"UPDATE products SET {assignments}, updated_at = ? WHERE id = ?",
                 (*changed.values(), now, row["id"]),
             )
+    bundle = db.execute(
+        "SELECT id FROM products WHERE title = ? LIMIT 1",
+        (BUNDLE_PRODUCT["title"],),
+    ).fetchone()
+    if bundle is None:
+        db.execute(
+            """INSERT INTO products
+               (title, short_description, description, price, image_url, game_type,
+                payment_url, download_url, created_at, updated_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (
+                BUNDLE_PRODUCT["title"], BUNDLE_PRODUCT["short_description"],
+                BUNDLE_PRODUCT["description"], BUNDLE_PRODUCT["price"],
+                BUNDLE_PRODUCT["image_url"], BUNDLE_PRODUCT["game_type"],
+                BUNDLE_PRODUCT["payment_url"], BUNDLE_PRODUCT["download_url"], now, now,
+            ),
+        )
     db.commit()
 
 
@@ -840,19 +867,21 @@ def download_order(order_id):
             object_response = r2_client().get_object(
                 Bucket=R2_BUCKET, Key=storage_object_key(filename)
             )
+            extension = Path(filename).suffix.lower()
             return send_file(
                 BytesIO(object_response["Body"].read()),
                 as_attachment=True,
-                download_name=f"{download_name}.pdf",
-                mimetype="application/pdf",
+                download_name=f"{download_name}{extension}",
+                mimetype="application/zip" if extension == ".zip" else "application/pdf",
             )
         except ClientError:
             abort(404)
+    extension = Path(filename).suffix.lower()
     return send_from_directory(
         str(PRIVATE_DOWNLOADS_DIR), filename,
         as_attachment=True,
-        download_name=f"{download_name}.pdf",
-        mimetype="application/pdf",
+        download_name=f"{download_name}{extension}",
+        mimetype="application/zip" if extension == ".zip" else "application/pdf",
         max_age=0,
         conditional=False,
     )
