@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class RevisedSeriesTests(unittest.TestCase):
     def test_all_seed_products_are_revised_series_items_with_pending_payment(self):
-        self.assertEqual(len(app.SEED_PRODUCTS), 12)
+        self.assertEqual(len(app.SEED_PRODUCTS), 16)
         for product in app.SEED_PRODUCTS:
             self.assertTrue(
                 "السلسلة المنقّحة 2026" in product["short_description"]
@@ -31,6 +31,10 @@ class RevisedSeriesTests(unittest.TestCase):
             "lulu-numbers-ar-tr.pdf",
             "lulu-colors-shapes-ar-tr.pdf",
             "lulu-animals-ar-tr.pdf",
+            "lulu-smart-numbers-ar.pdf",
+            "lulu-smart-letters-words-ar.pdf",
+            "lulu-smart-feelings-ar.pdf",
+            "lulu-smart-nature-ar.pdf",
         }
         for product in app.SEED_PRODUCTS:
             pdf = private_dir / product["download_url"]

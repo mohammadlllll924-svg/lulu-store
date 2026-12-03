@@ -85,6 +85,16 @@ ROUTINE_REWARD_BUNDLE_PRODUCT = {
     "download_url": "Kids_Routine_Reward_Mega_Bundle.zip",
     "game_type": "",
 }
+SMART_SKILLS_BUNDLE_PRODUCT = {
+    "title": "سلسلة لولو الذكية | باقة المهارات والألعاب العربية",
+    "short_description": "أربعة كتب PDF عربية منقحة مع ألعاب تفاعلية داخل المتجر عن الأرقام والحروف والمشاعر والطبيعة.",
+    "description": "باقة رقمية عربية تضم أربعة كتب PDF قابلة للطباعة: أكتشف الأرقام، حروف وكلمات، مشاعري الجميلة، وأصدقاء الطبيعة. يحصل الطفل أيضًا على لعبة تعليمية داخل صفحة كل منتج دون تحميل اللعبة.",
+    "price": "69.90",
+    "image_url": "",
+    "payment_url": "",
+    "download_url": "Lulu_Smart_Skills_Mega_Bundle.zip",
+    "game_type": "",
+}
 GAME_TYPE_OPTIONS = [
     ("letters_colors", "مطابقة الحروف والألوان"),
     ("coloring", "التلوين التفاعلي"),
@@ -97,7 +107,7 @@ GAME_TYPE_OPTIONS = [
 ]
 GAME_TYPE_KEYS = {game_type for game_type, _label in GAME_TYPE_OPTIONS}
 SERIES_NAME = "سلسلة لولو المنقّحة 2026"
-SERIES_NOTE = "سلسلة منقّحة من ثمانية كتب، مع أربعة منتجات تعليمية جديدة قيد التجهيز للأطفال"
+SERIES_NOTE = "سلسلة منقّحة من ستة عشر كتابًا، مع ألعاب تعليمية تعمل داخل صفحات المتجر"
 GAME_TYPE_BY_TITLE = {
     "ألوان وحروف مع لولو": "letters_colors",
     "مغامرات لولو — كتاب التلوين": "coloring",
@@ -111,6 +121,10 @@ GAME_TYPE_BY_TITLE = {
     "حديقة لولو الصغيرة": "animals",
     "تجارب علمية صغيرة مع لولو": "colors_shapes",
     "أصدقاء الطبيعة مع لولو": "coloring",
+    "سلسلة لولو الذكية: أكتشف الأرقام": "numbers",
+    "سلسلة لولو الذكية: حروف وكلمات": "letters_colors",
+    "سلسلة لولو الذكية: مشاعري الجميلة": "brave_bear",
+    "سلسلة لولو الذكية: أصدقاء الطبيعة": "animals",
 }
 SEED_PRODUCTS = [
     {
@@ -232,6 +246,46 @@ SEED_PRODUCTS = [
         "image_url": "",
         "payment_url": "",
         "download_url": "lulu-nature-friends-ar-tr.pdf",
+    },
+    {
+        "title": "سلسلة لولو الذكية: أكتشف الأرقام",
+        "game_type": "numbers",
+        "short_description": "السلسلة المنقّحة 2026 · سلسلة لولو الذكية · كتاب عربي للعد والأنماط واكتشاف الأرقام للأطفال.",
+        "description": "كتاب PDF عربي منقح من خمس صفحات للأطفال من 3 إلى 6 سنوات، يتضمن أنشطة العد وتسلسل الأرقام وإكمال الأنماط ونجوم التدريب. تظهر لعبة العد التفاعلية داخل صفحة المنتج.",
+        "price": "19.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-smart-numbers-ar.pdf",
+    },
+    {
+        "title": "سلسلة لولو الذكية: حروف وكلمات",
+        "game_type": "letters_colors",
+        "short_description": "السلسلة المنقّحة 2026 · سلسلة لولو الذكية · كتاب عربي للحروف والكلمات الأولى مع لعبة مطابقة.",
+        "description": "كتاب PDF عربي منقح من خمس صفحات يساعد الطفل على ربط الحرف بالصورة وإكمال الكلمات ورسم كلمة يحبها. تظهر لعبة الحروف والألوان التفاعلية داخل صفحة المنتج.",
+        "price": "19.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-smart-letters-words-ar.pdf",
+    },
+    {
+        "title": "سلسلة لولو الذكية: مشاعري الجميلة",
+        "game_type": "brave_bear",
+        "short_description": "السلسلة المنقّحة 2026 · سلسلة لولو الذكية · كتاب عربي لتسمية المشاعر وطلب المساعدة بأمان.",
+        "description": "كتاب PDF عربي منقح من خمس صفحات يساعد الطفل على تسمية مشاعره والتعبير عنها بلطف واختيار طريقة آمنة لطلب المساندة. تظهر لعبة المشاعر التفاعلية داخل صفحة المنتج.",
+        "price": "19.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-smart-feelings-ar.pdf",
+    },
+    {
+        "title": "سلسلة لولو الذكية: أصدقاء الطبيعة",
+        "game_type": "animals",
+        "short_description": "السلسلة المنقّحة 2026 · سلسلة لولو الذكية · كتاب عربي عن الحيوانات والطبيعة والعناية بالبيئة.",
+        "description": "كتاب PDF عربي منقح من خمس صفحات يعرّف الطفل بالحيوانات وبيئاتها وسلوكيات العناية بالطبيعة، مع أنشطة مطابقة ورسم. تظهر لعبة الحيوانات التفاعلية داخل صفحة المنتج.",
+        "price": "19.90",
+        "image_url": "",
+        "payment_url": "",
+        "download_url": "lulu-smart-nature-ar.pdf",
     },
 ]
 
@@ -656,7 +710,11 @@ def init_db():
                 f"UPDATE products SET {assignments}, updated_at = ? WHERE id = ?",
                 (*changed.values(), now, row["id"]),
             )
-    for bundle_product in (BUNDLE_PRODUCT, ROUTINE_REWARD_BUNDLE_PRODUCT):
+    for bundle_product in (
+        BUNDLE_PRODUCT,
+        ROUTINE_REWARD_BUNDLE_PRODUCT,
+        SMART_SKILLS_BUNDLE_PRODUCT,
+    ):
         bundle = db.execute(
             "SELECT id FROM products WHERE title = ? LIMIT 1",
             (bundle_product["title"],),

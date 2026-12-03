@@ -102,7 +102,7 @@ class PrivateDownloadTests(unittest.TestCase):
                 self.assertIn("لا حاجة إلى تنزيل اللعبة".encode(), response.data)
 
     def test_every_seed_product_declares_a_private_pdf_and_browser_game(self):
-        self.assertEqual(len(store.SEED_PRODUCTS), 12)
+        self.assertEqual(len(store.SEED_PRODUCTS), 16)
         for product in store.SEED_PRODUCTS:
             with self.subTest(title=product["title"]):
                 self.assertTrue(product["download_url"].endswith(".pdf"))
